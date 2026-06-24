@@ -1,0 +1,42 @@
+\section{Introdução}
+\label{sec:introducao}
+
+A esteganografia é a arte de ocultar uma mensagem dentro de um objeto portador
+(\textit{cover}) de forma que a própria existência da mensagem passe despercebida.
+Ela se distingue da criptografia (que torna o conteúdo ilegível, mas não
+esconde sua presença) e do \textit{watermarking}, que insere marcas robustas
+destinadas à identificação de autoria ou autenticidade. Imagens digitais são o
+meio esteganográfico mais amplamente estudado: sua alta redundância perceptual
+(o sistema visual humano tolera pequenas perturbações nos valores de pixel sem
+perceber diferença) e sua onipresença em comunicações digitais as tornam um
+substrato natural para a ocultação de informação~\cite{fridrich2002}.
+
+A motivação prática para este trabalho ganha relevância adicional com a entrada
+em vigor do Artigo~50 do EU AI Act (Regulation (EU) 2024/1689)~\cite{euaiact2024},
+que obriga provedores de sistemas de IA generativa a marcar automaticamente
+imagens, áudio e vídeo gerados com um indicador em formato legível por máquina
+e detectável (obrigação aplicável a partir de 2 de agosto de 2026). O Code of
+Practice da Comissão Europeia sobre transparência de conteúdo gerado por
+IA~\cite{eucodepractice2026} recomenda explicitamente uma combinação de
+\textit{watermarking} imperceptível com metadados assinados. O tipo de técnica
+estudado neste projeto (inserir um marcador invisível sem degradar a imagem)
+é exatamente o princípio subjacente a essa exigência regulatória. Esta
+coincidência contextualiza o trabalho sem que o objetivo seja implementar
+conformidade ou detectar imagens de IA; como teste aplicado, embutimos o texto
+``esta imagem foi feita com IA'' numa imagem real e medimos a taxa de
+recuperação.
+
+O método de referência adotado é o de Bergman e Davidson (2005)~\cite{bergman2005},
+que propõe utilizar a Decomposição em Valores Singulares (SVD) como estrutura
+para o \textit{embedding}. A principal propriedade explorada é a separação
+natural, promovida pela SVD, entre componentes perceptualmente relevantes
+(associados aos maiores valores singulares) e componentes redundantes (associados
+aos menores valores singulares), que podem ser perturbados sem efeito visual
+mensurável.
+
+Os objetivos deste trabalho são: (i) implementar o algoritmo básico de
+\textit{embedding} e extração via SVD; (ii) implementar e avaliar a melhoria
+de iteração proposta no artigo; (iii) medir imperceptibilidade (PSNR, MSE),
+capacidade (bits/pixel) e taxa de recuperação em imagens reais de referência;
+e (iv) demonstrar a aplicação prática embutindo uma mensagem textual de
+identificação de autoria de IA e avaliando sua recuperação.

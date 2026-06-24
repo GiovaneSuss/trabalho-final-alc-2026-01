@@ -1,0 +1,53 @@
+\section{Conclusões}
+\label{sec:conclusoes}
+
+Este trabalho implementou e avaliou o algoritmo de esteganografia via SVD proposto
+por Bergman e Davidson (2005), reproduzindo seus resultados principais e
+expandindo a avaliação para um conjunto diversificado de imagens reais.
+
+O algoritmo básico (uma única passada de \textit{embedding}) confirma a viabilidade
+da abordagem: a distorção é imperceptível (PSNR $>30$~dB na maioria das
+configurações) e a capacidade teórica de $0{,}234$~bits/pixel ($n=8$, $m=2$)
+é atingida. A taxa de erro de recuperação de $\approx13$--$18\%$ para o algoritmo
+básico replica os resultados do artigo de referência e evidencia o problema central:
+o \textit{clip} e arredondamento para representação inteira de pixels invertem
+sinais das entradas de $U$, corrompendo bits embutidos.
+
+A melhoria de iteração do \textit{embedding} mostrou-se a intervenção mais eficaz,
+reduzindo a BER para $3$--$11\%$ nas imagens reais testadas, com poucas passadas
+em média ($3$--$6$ iterações por bloco). A uniformização dos valores singulares,
+implementada conforme a fórmula do artigo, traz uma melhoria adicional pequena
+mas real quando combinada com a iteração (na imagem sintética de teste, a BER
+caiu de $4{,}3\%$ para $3{,}6\%$ com $k=6$); por ser modesta frente ao ganho da
+iteração isolada, optamos por reportar os resultados nas imagens reais
+(Tabela~\ref{tab:imagens}) usando apenas iteração, deixando a combinação das
+duas melhorias como ajuste fino documentado mas não adotado como padrão.
+
+O teste aplicado com a marca d'água ``esta imagem foi feita com IA'' demonstrou que
+é possível embutir uma mensagem de identificação em apenas $0{,}37\%$ dos blocos
+de uma imagem de $512\times512$ com distorção absolutamente imperceptível
+(PSNR~$= 58{,}2$~dB). A maioria dos caracteres é recuperada corretamente em
+condições ideais; entretanto, o método é frágil a qualquer compressão JPEG,
+limitação estrutural que independe dos parâmetros do algoritmo.
+
+\paragraph{Limitações.}
+(i) Fragilidade a pós-processamento (compressão, recorte, rotação): o
+\textit{embedding} depende dos sinais exatos das entradas da SVD, que se alteram
+com qualquer modificação da imagem. (ii) Custo computacional escalado com o número
+de blocos (a reortogonalização tem custo $O(n^3)$ por bloco). (iii) Taxa de erro
+residual de $1$--$11\%$ mesmo com iteração, sem correção de erros.
+
+\paragraph{Trabalhos futuros.}
+A adição de um código corretor de erros (BCH$(15,7,5)$ ou similar) antes do
+\textit{embedding} eliminaria os erros residuais em condições sem compressão.
+Para robustez a JPEG, seria necessário migrar o \textit{embedding} para o domínio
+da frequência (e.g., DCT) ou adotar um esquema de \textit{spread-spectrum}. A
+extensão para imagens coloridas (operando em canais independentes ou na
+luminância em espaço YCbCr) e a avaliação frente a ataques de esteganálise são
+direções naturais de continuidade.
+
+\subsection*{Código-fonte}
+O código-fonte completo (módulos Python \texttt{src/}, notebooks de
+experimentos e este relatório) está disponível em:
+\url{https://github.com/GiovaneSuss/trabalho-final-alc-2026-01}
+(repositório a ser publicado antes da entrega final).

@@ -1,0 +1,190 @@
+\section{Resultados e Discussões}
+\label{sec:resultados}
+
+\subsection{Algoritmo Básico vs.\ Iteração (imagem sintética)}
+
+O Notebook~1 validou a implementação na configuração de referência do artigo
+($n=8$, $m=2$), obtendo capacidade de $0{,}234$ bits/pixel (coincidindo com a
+fórmula teórica). Em 500 blocos aleatórios, a BER média do algoritmo básico
+foi de $18{,}0\%$ ($\sigma = 15{,}3\%$), condizente com o intervalo de
+$10$--$24\%$ reportado na Figura~7 de~\cite{bergman2005}.
+
+O Notebook~2 comparou o algoritmo básico com a iteração em uma imagem sintética
+de $256 \times 256$ pixels ($1024$ blocos). Os resultados são apresentados na
+Tabela~\ref{tab:iter}. A iteração reduziu a BER de $13{,}3\%$ para $4{,}4\%$
+com \texttt{max\_iters}$=8$ (média de $4{,}8$ passadas por bloco), sem
+penalidade perceptual relevante. A uniformização isolada reduziu a BER de forma
+monotônica com $k$, até $10{,}5\%$ em $k=6$; combinada com a iteração, a
+uniformização ainda ajuda, mas marginalmente: a BER cai de $4{,}3\%$ ($k=0$,
+equivalente a só iteração) para $3{,}6\%$ em $k=6$. O ganho adicional sobre a
+iteração isolada (cerca de $0{,}7$ pontos percentuais) é coerente com a leitura
+teórica de que afastar os valores singulares menos significativos reduz a
+instabilidade descrita na Seção~\ref{sec:fundamentacao}, mas é pequeno frente ao
+ganho que a iteração já entrega por conta própria — por isso os experimentos
+seguintes (imagens reais) usam iteração isolada como configuração de referência.
+
+\begin{table}[H]
+\centering
+\caption{BER e PSNR para diferentes configurações (imagem sintética $256\times256$).
+O PSNR varia menos de $0{,}2$~dB entre as configurações iterativas
+($35{,}3$--$35{,}4$~dB). Mostra-se uma seleção de 5 entre as 7 configurações de
+\texttt{max\_iters} testadas no Notebook~2, por limitação de espaço.}
+\label{tab:iter}
+\begin{tabular}{@{}lccc@{}}
+\toprule
+Configuração & BER & PSNR (dB) & Iterações médias \\
+\midrule
+Algoritmo básico ($1$ passada)     & $13{,}3\%$ & $35{,}4$ & $1{,}0$ \\
+Iteração, \texttt{max\_iters}$=2$  & $9{,}3\%$  & $35{,}3$ & $1{,}7$ \\
+Iteração, \texttt{max\_iters}$=4$  & $6{,}4\%$  & $35{,}3$ & $3{,}0$ \\
+Iteração, \texttt{max\_iters}$=8$  & $4{,}4\%$  & $35{,}3$ & $4{,}8$ \\
+Iteração, \texttt{max\_iters}$=10$ & $4{,}0\%$  & $35{,}3$ & $5{,}7$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+As Figuras~\ref{fig:berIter} e~\ref{fig:berUniform} detalham visualmente a
+evolução da BER com o número de iterações e com o parâmetro $k$ de
+uniformização, respectivamente.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.85\linewidth]{figuras/02_ber_vs_iteracoes.png}
+\caption{BER e número médio de iterações em função do limite \texttt{max\_iters}
+(imagem sintética $256\times256$, $n=8$, $m=2$, sem uniformização).}
+\label{fig:berIter}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.72\linewidth]{figuras/02_ber_vs_k_uniform.png}
+\caption{BER em função de $k$ (valores singulares uniformizados), sem iteração.
+A melhora é monotônica em $k$; o melhor resultado testado, $k=6$, atinge $10{,}5\%$.}
+\label{fig:berUniform}
+\end{figure}
+
+\subsection{Experimentos em Imagens Reais}
+
+A Tabela~\ref{tab:imagens} reúne os resultados para as quatro imagens de
+referência do banco USC-SIPI~\cite{uscsipi}, com $n=8$, $m=2$ e iteração
+(\texttt{max\_iters}$=8$). Todos os PSNRs ficaram acima de $24$~dB;
+baboon, peppers e boat superaram $31$~dB, valor acima do qual a distorção é
+geralmente considerada imperceptível. O PSNR mais alto para peppers ($33{,}6$~dB)
+reflete regiões de gradiente suave, onde a perturbação se distribui mais
+uniformemente. O baboon apresenta o menor PSNR ($24{,}1$~dB) devido à alta
+frequência espacial da pelagem, mas paradoxalmente a menor BER ($3{,}0\%$):
+alta frequência torna a imagem heterogênea, separando bem os valores singulares
+e reduzindo a instabilidade de sinal. A house, por contraste, combina PSNR
+razoável ($31{,}6$~dB) com a maior BER ($10{,}9\%$): suas bordas abruptas
+concentram variância em poucos valores singulares muito próximos entre si,
+criando exatamente o cenário de instabilidade descrito na
+Seção~\ref{sec:fundamentacao}. A Figura~\ref{fig:real} exibe a comparação visual
+cobertura/estego para as quatro imagens.
+
+\begin{table}[H]
+\centering
+\caption{Resultados nas imagens reais (n=8, m=2, iteração max\_iters=8).
+Capacidade: $0{,}234$~bits/pixel em todas as configurações.}
+\label{tab:imagens}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Imagem   & PSNR (dB) & MSE    & BER      & Iter.\ médias & Cap.\ (bits/px) \\
+\midrule
+baboon   & $24{,}1$  & $252{,}8$ & $3{,}0\%$  & $3{,}5$ & $0{,}234$ \\
+peppers  & $33{,}6$  & $28{,}3$  & $6{,}4\%$  & $5{,}5$ & $0{,}234$ \\
+boat     & $31{,}7$  & $44{,}2$  & $6{,}3\%$  & $5{,}3$ & $0{,}234$ \\
+house    & $31{,}6$  & $45{,}0$  & $10{,}9\%$ & $6{,}0$ & $0{,}234$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/03_psnr_ber_por_imagem.png}
+\caption{PSNR e BER por imagem de referência (barras, $n=8$, $m=2$, iteração).}
+\label{fig:psnrBer}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/03_cover_vs_stego_imagens_reais.png}
+\caption{Comparação visual: linha superior = imagem original (\textit{cover});
+linha inferior = imagem estego com PSNR e BER indicados.}
+\label{fig:real}
+\end{figure}
+
+\subsection{Efeito dos Parâmetros $n$ e $m$}
+
+As Figuras~\ref{fig:blocos} e~\ref{fig:colunas} mostram o comportamento das
+métricas ao variar $n$ (tamanho do bloco) e $m$ (colunas protegidas) na imagem
+peppers.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/03_efeito_tamanho_bloco.png}
+\caption{Efeito do tamanho de bloco $n$ (m=2, peppers): capacidade, PSNR e BER.}
+\label{fig:blocos}
+\end{figure}
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/03_efeito_colunas_protegidas.png}
+\caption{Efeito do número de colunas protegidas $m$ (n=8, peppers): capacidade, PSNR e BER.}
+\label{fig:colunas}
+\end{figure}
+
+Blocos maiores ($n=16, 32$) aumentam a capacidade em bits/pixel mas elevam a
+BER significativamente ($14$--$19\%$), porque blocos maiores abrangem regiões
+mais heterogêneas da imagem, tornando a SVD menos estável. Aumentar $m$ reduz
+a capacidade, melhora o PSNR (menos colunas de $U$ são perturbadas) mas não
+reduz necessariamente a BER, o que é contraintuitivo mas compreensível: ao
+deixar menos colunas disponíveis para \textit{embedding}, os bits são embutidos
+nas colunas de índice mais alto (associadas a valores singulares ainda menores e,
+portanto, mais instáveis), compensando o ganho esperado de proteger mais colunas.
+
+\subsection{Teste Aplicado: Marca D'água de Autoria de IA}
+
+O texto ``esta imagem foi feita com IA'' (224~bits, 28~bytes UTF-8) foi embutido
+nos primeiros 15 blocos da imagem peppers ($0{,}37\%$ dos 4096 blocos disponíveis).
+O PSNR resultante foi de $58{,}2$~dB, e a diferença entre a imagem original e a
+estego, amplificada $10\times$, ainda aparece como imagem quase preta
+(Figura~\ref{fig:watermark}). A recuperação direta (sem compressão posterior)
+produziu ``esti imaf\%m foi feita com IA'', com $3$ caracteres errados de $28$
+($\mathrm{BER} = 1{,}3\%$). O bloco de conclusão do texto foi recuperado
+integralmente (``feita com IA''), sendo os erros concentrados nos primeiros blocos.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/04_watermark_ia.png}
+\caption{Esquerda: imagem original (peppers). Centro: imagem estego com marca
+d'água embutida (PSNR=58{,}2~dB). Direita: diferença absoluta amplificada $10\times$.
+O retângulo vermelho indica a região dos 15 blocos modificados.}
+\label{fig:watermark}
+\end{figure}
+
+O teste de robustez a compressão JPEG variou a qualidade de $100$ a $50$ (passo
+$5$) e mostrou que qualquer nível de compressão prejudica seriamente o
+watermark: a BER já é de $8{,}9\%$ na qualidade máxima ($q=100$), salta para
+$35{,}7\%$ em $q=95$ e ultrapassa $40\%$ a partir de $q=90$, oscilando em torno
+de $\approx50\%$ (equivalente a bits aleatórios) para qualidades $\leq 75$. A
+Figura~\ref{fig:jpeg} ilustra essa degradação abrupta. Mesmo na qualidade
+máxima, o quantizador DCT perturba os valores de pixel o suficiente para
+inverter sinais nos vetores singulares de vários blocos. Isso é esperado: o
+método produz um watermark \emph{frágil}, que funciona como lacre (qualquer
+pós-processamento o destrói) mas não como marca robusta.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.78\linewidth]{figuras/04_ber_vs_jpeg.png}
+\caption{BER do watermark em função da qualidade JPEG aplicada após o embedding
+(varredura $q=100$ a $q=50$, passo $5$). A linha tracejada indica BER$=50\%$
+(equivalente a ruído aleatório). Mesmo a qualidade máxima ($q=100$) eleva a
+BER para $8{,}9\%$.}
+\label{fig:jpeg}
+\end{figure}
+
+Adicionar um código corretor de erros
+(e.g., BCH$(15,7,5)$) antes do \textit{embedding} recuperaria erros residuais
+nas situações sem compressão mas não resolveria o problema da compressão JPEG,
+que exigiria uma abordagem fundamentalmente diferente (e.g., \textit{embedding}
+no domínio da frequência).

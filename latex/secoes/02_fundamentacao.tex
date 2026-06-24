@@ -1,0 +1,55 @@
+\section{Fundamentação Teórica}
+\label{sec:fundamentacao}
+
+\subsection{Decomposição em Valores Singulares}
+
+Dada uma matriz real $A \in \mathbb{R}^{n \times n}$, a Decomposição em Valores
+Singulares (SVD) é a fatoração
+\begin{equation}
+    A = U S V^T,
+    \label{eq:svd}
+\end{equation}
+onde $U, V \in \mathbb{R}^{n \times n}$ são matrizes ortogonais ($U^T U = V^T V = I$)
+e $S = \mathrm{diag}(\sigma_1, \ldots, \sigma_n)$ é diagonal com
+$\sigma_i \geq 0$~\cite{golub1983}. Os valores $\sigma_i$ são os
+\emph{valores singulares} de $A$; as colunas de $U$ e $V$ são os
+\emph{vetores singulares esquerdos} e \emph{direitos}, respectivamente.
+Os valores singulares satisfazem $\sigma_i^2 = \lambda_i(A A^T)$, onde
+$\lambda_i$ são os autovalores de $A A^T$.
+
+\subsection{SVD Normal e Unicidade}
+
+Para garantir unicidade e, com ela, que a extração seja determinística, o
+artigo de referência~\cite{bergman2005} define a \emph{SVD normal} (Definição~3.1)
+por duas convenções: (i) os valores singulares estão em ordem não-crescente
+($\sigma_1 \geq \sigma_2 \geq \cdots \geq \sigma_n \geq 0$); e (ii) cada
+coluna de $U$ é \emph{lexicograficamente positiva} (seu primeiro elemento
+não-nulo é positivo). O Teorema~3.2 do artigo estabelece que, se todos os
+valores singulares são distintos e não-nulos, a SVD normal é única, condição
+verificada na quase totalidade dos blocos de imagens naturais.
+
+\subsection{Perturbação de Vetores Singulares e Imperceptibilidade}
+
+A reconstrução de $A$ pela SVD pode ser escrita como
+$A = \sum_{i=1}^{n} \sigma_i \mathbf{u}_i \mathbf{v}_i^T$,
+onde $\mathbf{u}_i$ e $\mathbf{v}_i$ são as $i$-ésimas colunas de $U$ e $V$.
+Os termos com maiores $\sigma_i$ concentram a "energia" (variância) do bloco
+e determinam sua aparência global; os termos com menores $\sigma_i$ contribuem
+apenas com detalhes de alta frequência de baixa amplitude. Perturbar os vetores
+singulares $\mathbf{u}_i$ associados aos menores valores singulares introduz
+alterações de baixa magnitude em $A$, tipicamente imperceptíveis ao sistema
+visual humano.
+
+\subsection{Instabilidade de Vetores Singulares em Valores Próximos}
+
+Quando dois valores singulares $\sigma_i$ e $\sigma_j$ são muito próximos entre
+si, pequenas perturbações em $A$ (como o arredondamento inerente à
+representação inteira de pixels) podem trocar ou rotar os vetores singulares
+correspondentes de forma substancial. Formalmente, o critério
+$|\sigma_i - \sigma_j| < \varepsilon$, com $\varepsilon$ da ordem do
+arredondamento para inteiro ($\approx 0{,}5$), serve como indicador de risco
+de inversão de sinal nas entradas de $U$. Esse fenômeno, análogo à instabilidade
+de autovetores de matrizes com autovalores degenerados~\cite{golub1983}, é o
+principal responsável pela taxa de erro de recuperação do algoritmo básico: a
+perturbação introduzida pelo \textit{clip} e arredondamento pode inverter o sinal
+de entradas de $U$, corrompendo os bits embutidos.

@@ -1,0 +1,68 @@
+\documentclass[12pt,a4paper]{article}
+
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[brazil]{babel}
+\usepackage[margin=2.5cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{caption}
+\usepackage{hyperref}
+\usepackage{xcolor}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=black,
+    citecolor=black,
+    urlcolor=blue,
+}
+
+\title{Esteganografia Baseada em Decomposição em Valores Singulares (SVD):\\
+Ocultação e Recuperação de Mensagens em Imagens Digitais}
+
+\author{
+    Giovane Beck Suss \\
+    \and
+    Dan Monteiro Lehn Hashimoto
+}
+
+\date{\today}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este trabalho apresenta a implementação e avaliação de um sistema de esteganografia
+em imagens digitais baseado na Decomposição em Valores Singulares (SVD), seguindo
+o método proposto por Bergman e Davidson (2005). O algoritmo oculta uma sequência
+de bits no sinal das entradas do triângulo superior da matriz ortogonal $U$ da SVD
+de blocos $n \times n$ da imagem, perturbando apenas os componentes associados aos
+menores valores singulares (aqueles com menor influência perceptual) e
+reconstruindo os vetores singulares restantes por reortogonalização. Na configuração
+de referência ($n=8$, $m=2$ colunas protegidas), a capacidade teórica é de
+0{,}234 bits/pixel. O algoritmo básico apresentou taxa de erro de recuperação de
+aproximadamente 13\%, consistente com os resultados do artigo de referência para a
+versão sem melhorias. A aplicação da técnica de iteração reduziu esse erro para
+cerca de 3--11\% nas imagens de teste reais (baboon, peppers, boat e house do banco
+USC-SIPI), mantendo PSNR acima de 24~dB em todas as imagens de referência (acima de
+31~dB em três das quatro imagens; distorção visualmente imperceptível). Como teste aplicado, o texto ``esta imagem foi feita
+com IA'' foi embutido com sucesso na imagem peppers com PSNR de 58~dB (apenas 0{,}37\%
+dos blocos modificados) e taxa de erro de 1{,}3\% por bit, demonstrando de forma
+concreta o tipo de watermarking imperceptível hoje exigido pelo Artigo 50 do EU AI
+Act (Regulation (EU) 2024/1689). O código-fonte completo está disponível no
+repositório indicado ao final do trabalho.
+\end{abstract}
+
+\input{secoes/01_introducao}
+\input{secoes/02_fundamentacao}
+\input{secoes/03_metodologia}
+\input{secoes/04_resultados}
+\input{secoes/05_conclusoes}
+
+\bibliographystyle{plain}
+\bibliography{referencias}
+
+\end{document}

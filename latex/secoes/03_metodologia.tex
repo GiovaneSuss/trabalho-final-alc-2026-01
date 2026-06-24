@@ -1,0 +1,128 @@
+\section{Metodologia e Implementação Computacional}
+\label{sec:metodologia}
+
+O sistema foi implementado em Python~3, utilizando NumPy para álgebra linear
+(SVD via \texttt{numpy.linalg.svd}), Pillow para entrada/saída de imagens e
+Matplotlib/Pandas para visualização e análise. O código está organizado em
+módulos independentes: \texttt{src/embed.py} (embedding e reortogonalização),
+\texttt{src/extract.py} (extração por leitura de sinais), \texttt{src/iterate.py}
+(iteração do embedding), \texttt{src/uniformize.py} (uniformização de valores
+singulares), \texttt{src/blocks.py} (divisão/remontagem em blocos) e
+\texttt{src/metrics.py} (PSNR, MSE, BER). As imagens de teste são do banco
+USC-SIPI~\cite{uscsipi} (baboon, peppers, boat e house, $512 \times 512$ pixels,
+escala de cinza; sem a Lenna, por questão ética e de consentimento amplamente
+documentada na área).
+
+\subsection{Estrutura do \textit{Embedding} na Matriz $U$}
+
+A Figura~\ref{fig:estruturaU} ilustra quais posições da matriz ortogonal $U$
+são modificadas durante o \textit{embedding} para $n=8$, $m=2$.
+As colunas protegidas ($0$ e $1$) e a primeira linha das demais colunas
+não são tocadas, preservando os componentes dominantes da imagem.
+O triângulo superior (colunas $m+1, \ldots, n-1$, linhas $2, \ldots, n-c+m$)
+recebe os bits do \textit{payload} via fixação de sinal.
+O trapézio inferior é recalculado por reortogonalização para manter
+$U^T U = I$.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.65\linewidth]{figuras/00_estrutura_U.png}
+\caption{Estrutura de $U$ para $n=8$, $m=2$: regiões protegidas (azul/laranja),
+posições de \textit{payload} (verde) e entradas recalculadas por
+reortogonalização (vermelho).}
+\label{fig:estruturaU}
+\end{figure}
+
+\subsection{Algoritmo de \textit{Embedding}}
+
+A imagem é dividida em blocos não-sobrepostos de $n \times n$ pixels. Para cada
+bloco $A$:
+
+\paragraph{Algoritmo 1 (\textit{Embedding} básico em um bloco)}
+\textit{Entrada:} bloco $A$ ($n \times n$), bits de \textit{payload}
+$p_1, \ldots, p_K \in \{0,1\}$, parâmetro $m$ (colunas protegidas).
+\textit{Saída:} bloco estego $\bar{A}$.
+\begin{enumerate}
+    \item Calcular a SVD normal $A = USV^T$.
+    \item Construir $U'$ copiando $U$ e forçando o sinal das entradas do
+          \emph{triângulo superior} (colunas $c = m+1, \ldots, n-1$, linhas
+          $2, \ldots, n-c+1$, em ordem coluna por coluna) de acordo com o bit
+          correspondente: $u'_{rc} = (+1)^{p_k} |u_{rc}|$ para o $k$-ésimo
+          par $(r,c)$. As primeiras $m$ colunas e a primeira linha de $U$ são
+          preservadas intactas.
+    \item Reortogonalizar as colunas $m+1, \ldots, n$ de $U'$: para cada
+          coluna $c$ (em ordem crescente), as entradas do \emph{trapézio
+          inferior} (linhas $n-c+2, \ldots, n$, em número de $c-1$) são
+          determinadas resolvendo o sistema linear $(c-1) \times (c-1)$ de
+          restrições de ortogonalidade com as colunas anteriores, e a coluna é
+          normalizada.
+    \item $A' \gets U' S V^T$.
+    \item $\bar{A} \gets \mathrm{clip}(\mathrm{round}(A'),\, 0,\, 255)$.
+\end{enumerate}
+
+A capacidade por bloco é $K = \frac{(n-m-1)(n-m)}{2}$ bits, e a capacidade em
+bits/pixel vale $\frac{(n-m-1)(n-m)}{2n^2}$.
+
+Blocos cujo sistema linear da etapa~3 é (quase-)singular, indicado por
+$|\det| < 10^{-12}$ ou coluna resultante com norma $< 10^{-12}$, recebem
+uma perturbação aleatória uniforme de amplitude $0{,}5$ e o \textit{embedding}
+é repetido (até 5 tentativas).
+
+\subsection{Algoritmo de Extração}
+
+Para cada bloco estego $\bar{A}$: calcular sua SVD normal
+$\bar{A} = \tilde{U}\tilde{S}\tilde{V}^T$ e ler o bit $k$ pelo sinal da
+entrada correspondente: $\hat{p}_k = \mathbf{1}[\tilde{u}_{rc} \geq 0]$.
+
+\subsection{Melhoria de Robustez: Iteração do \textit{Embedding}}
+
+O algoritmo básico apresenta taxa de erro significativa porque o
+arredondamento/\textit{clip} da etapa~5 pode inverter sinais de $U$ ao
+recalcular a SVD do bloco reconstruído. A melhoria de iteração
+(Seção~5.2 de~\cite{bergman2005}) consiste em reaplicar o
+\textit{embedding} sobre o próprio bloco estego sucessivamente, até que os
+bits lidos de volta coincidam com o \textit{payload} desejado ou se esgote
+um limite de iterações (\texttt{max\_iters}). A cada passada, a perturbação
+residual acumulada tende a estabilizar os sinais, pois o bloco estego se
+aproxima de um ponto fixo do operador de \textit{embedding}.
+
+\subsection{Uniformização dos Valores Singulares}
+
+A uniformização (Seção~5.1 de~\cite{bergman2005}) consiste em reespaçar
+linearmente os $k$ menores valores singulares antes da reconstrução, afastando
+valores que estejam próximos entre si e, assim, reduzindo a instabilidade
+descrita na Seção~\ref{sec:fundamentacao}. Seguindo a fórmula do artigo, os $k$
+menores valores singulares são substituídos por $\sigma_{n-k-1} - h,\,
+\sigma_{n-k-1} - 2h,\, \ldots,\, \sigma_{n-k-1} - kh$, com passo
+$h = (\sigma_{n-k-1} - \sigma_n)/k$; o último valor da progressão coincide
+exatamente com o menor valor singular original ($\sigma_n$), enquanto o
+$(n-k)$-ésimo valor ($\sigma_{n-k-1}$), não uniformizado, define o limite
+superior do intervalo.
+
+\subsection{Exemplo de Bloco}
+
+A Figura~\ref{fig:bloco} mostra um bloco $8\times8$ extraído da imagem peppers
+antes e depois do \textit{embedding} iterativo. A perturbação máxima observada
+foi de $11$ níveis de cinza em uma única posição, com a maior parte das entradas
+alterada em $0$--$3$ níveis (variação imperceptível ao sistema visual humano).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figuras/03_bloco_exemplo.png}
+\caption{Bloco $8\times8$ com valores de pixel explícitos: original (esquerda),
+estego (centro) e diferença centrada em zero (direita). Perturbação máxima:
+$|\Delta|_{\max} = 11$.}
+\label{fig:bloco}
+\end{figure}
+
+\subsection{Métricas de Avaliação}
+
+A imperceptibilidade é medida pelo Erro Quadrático Médio (MSE) e pela Relação
+Sinal-Ruído de Pico (PSNR):
+\begin{equation}
+    \mathrm{PSNR} = 10 \log_{10}\!\left(\frac{255^2}{\mathrm{MSE}}\right),
+    \qquad
+    \mathrm{MSE} = \frac{1}{N}\sum_{i}(a_i - \bar{a}_i)^2.
+\end{equation}
+A robustez é medida pela Taxa de Erro de Bit (BER, \textit{Bit Error Rate}):
+$\mathrm{BER} = \frac{\text{bits incorretos}}{\text{total de bits}}$.
