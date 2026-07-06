@@ -13,8 +13,10 @@ O Notebook~2 comparou o algoritmo básico com a iteração em uma imagem sintét
 de $256 \times 256$ pixels ($1024$ blocos). Os resultados são apresentados na
 Tabela~\ref{tab:iter}. A iteração reduziu a BER de $13{,}3\%$ para $4{,}4\%$
 com \texttt{max\_iters}$=8$ (média de $4{,}8$ passadas por bloco), sem
-penalidade perceptual relevante. A uniformização isolada reduziu a BER de forma
-monotônica com $k$, até $10{,}5\%$ em $k=6$; combinada com a iteração, a
+penalidade perceptual relevante. A uniformização isolada reduziu a BER
+globalmente com $k$ (de $12{,}8\%$ em $k=0$ até $10{,}5\%$ em $k=6$), com uma
+pequena não-monotonicidade em $k=3$ ($12{,}18\% \rightarrow 12{,}49\%$);
+combinada com a iteração, a
 uniformização ainda ajuda, mas marginalmente: a BER cai de $4{,}3\%$ ($k=0$,
 equivalente a só iteração) para $3{,}6\%$ em $k=6$. O ganho adicional sobre a
 iteração isolada (cerca de $0{,}7$ pontos percentuais) é coerente com a leitura
@@ -59,7 +61,8 @@ uniformização, respectivamente.
 \centering
 \includegraphics[width=0.72\linewidth]{figuras/02_ber_vs_k_uniform.png}
 \caption{BER em função de $k$ (valores singulares uniformizados), sem iteração.
-A melhora é monotônica em $k$; o melhor resultado testado, $k=6$, atinge $10{,}5\%$.}
+A melhora é aproximadamente monotônica em $k$ (com uma exceção em $k=3$); o
+melhor resultado testado, $k=6$, atinge $10{,}5\%$.}
 \label{fig:berUniform}
 \end{figure}
 

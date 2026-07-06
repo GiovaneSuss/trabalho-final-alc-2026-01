@@ -4,11 +4,11 @@
 O sistema foi implementado em Python~3, utilizando NumPy para álgebra linear
 (SVD via \texttt{numpy.linalg.svd}), Pillow para entrada/saída de imagens e
 Matplotlib/Pandas para visualização e análise. O código está organizado em
-módulos independentes: \texttt{src/embed.py} (embedding e reortogonalização),
-\texttt{src/extract.py} (extração por leitura de sinais), \texttt{src/iterate.py}
-(iteração do embedding), \texttt{src/uniformize.py} (uniformização de valores
-singulares), \texttt{src/blocks.py} (divisão/remontagem em blocos) e
-\texttt{src/metrics.py} (PSNR, MSE, BER). As imagens de teste são do banco
+módulos independentes: \path{src/embed.py} (embedding e reortogonalização),
+\path{src/extract.py} (extração por leitura de sinais), \path{src/iterate.py}
+(iteração do embedding), \path{src/uniformize.py} (uniformização de valores
+singulares), \path{src/blocks.py} (divisão/remontagem em blocos) e
+\path{src/metrics.py} (PSNR, MSE, BER). As imagens de teste são do banco
 USC-SIPI~\cite{uscsipi} (baboon, peppers, boat e house, $512 \times 512$ pixels,
 escala de cinza; sem a Lenna, por questão ética e de consentimento amplamente
 documentada na área).
